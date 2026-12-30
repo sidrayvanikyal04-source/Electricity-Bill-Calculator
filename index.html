@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Electricity Bill Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #0077b6;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin: 15px 0 5px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0077b6;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #023e8a;
+        }
+
+        .reset {
+            background: #e63946;
+            margin-top: 10px;
+        }
+
+        .reset:hover {
+            background: #b71c1c;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #e0f7fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result h2 {
+            color: #0077b6;
+            margin-bottom: 10px;
+        }
+
+        .amount {
+            font-size: 28px;
+            color: #008000;
+            font-weight: bold;
+        }
+
+        .details {
+            text-align: left;
+            margin-top: 15px;
+            line-height: 2;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #666;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>⚡ Electricity Bill Calculator</h1>
+
+        <p>Calculate your electricity bill easily</p>
+
+        <label for="name">Customer Name</label>
+        <input type="text" id="name"
+               placeholder="Enter your name">
+
+        <label for="units">Electricity Units (kWh)</label>
+        <input type="number" id="units"
+               placeholder="Enter units consumed"
+               min="0" step="any">
+
+        <button onclick="calculateBill()">
+            Calculate Bill
+        </button>
+
+        <button class="reset" onclick="resetCalculator()">
+            Reset
+        </button>
+
+        <div class="result" id="result">
+
+            <h2>Electricity Bill</h2>
+
+            <div class="amount" id="totalBill"></div>
+
+            <div class="details">
+                <p id="customerName"></p>
+                <p id="unitsUsed"></p>
+                <p id="energyCharge"></p>
+                <p id="fixedCharge"></p>
+            </div>
+
+        </div>
+
+        <p class="note">
+            Note: This calculator uses sample electricity
+            tariff rates for demonstration purposes.
+            Actual rates may vary by provider.
+        </p>
+
+    </div>
+
+    <script>
+
+        function calculateBill() {
+
+            let name = document.getElementById("name").value.trim();
+
+            let unitsInput = document.getElementById("units").value;
+
+            let units = Number(unitsInput);
+
+            if (name === "") {
+                alert("Please enter your name");
+                return;
+            }
+
+            if (unitsInput.trim() === "" ||
+                !Number.isFinite(units) ||
+                units < 0) {
+                alert("Please enter valid electricity units");
+                return;
+            }
+
+            let energyCharge = 0;
+
+            // Sample slab-wise tariff calculation
+
+            if (units <= 100) {
+
+                energyCharge = units * 3;
+
+            } else if (units <= 200) {
+
+                energyCharge =
+                    (100 * 3) +
+                    ((units - 100) * 5);
+
+            } else if (units <= 300) {
+
+                energyCharge =
+                    (100 * 3) +
+                    (100 * 5) +
+                    ((units - 200) * 7);
+
+            } else {
+
+                energyCharge =
+                    (100 * 3) +
+                    (100 * 5) +
+                    (100 * 7) +
+                    ((units - 300) * 10);
+
+            }
+
+            let fixedCharge = 50;
+
+            let total = energyCharge + fixedCharge;
+
+            const formatMoney = amount =>
+                "₹" + amount.toFixed(2);
+
+            document.getElementById("customerName")
+                .textContent = "Customer: " + name;
+
+            document.getElementById("unitsUsed")
+                .textContent = "Units Consumed: " + units + " kWh";
+
+            document.getElementById("energyCharge")
+                .textContent = "Energy Charges: " +
+                formatMoney(energyCharge);
+
+            document.getElementById("fixedCharge")
+                .textContent = "Fixed Charges: " +
+                formatMoney(fixedCharge);
+
+            document.getElementById("totalBill")
+                .textContent = formatMoney(total);
+
+            document.getElementById("result")
+                .style.display = "block";
+
+        }
+
+        function resetCalculator() {
+
+            document.getElementById("name").value = "";
+
+            document.getElementById("units").value = "";
+
+            document.getElementById("result")
+                .style.display = "none";
+
+        }
+
+    </script>
+
+</body>
+</html>
